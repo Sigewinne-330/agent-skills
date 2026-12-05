@@ -20,16 +20,20 @@ RES_DIR = SKILL_ROOT / "resources"
 
 def load_all_chunks() -> List[Dict]:
     chunks: List[Dict] = []
-    for fname in ("hulanhe_chunks.jsonl", "sound_fury_chunks.jsonl"):
-        fpath = RES_DIR / fname
-        if not fpath.exists():
-            sys.stderr.write(f"[错误] 找不到语料文件: {fpath}\n")
+    for stem in ("hulanhe_chunks", "sound_fury_chunks"):
+        json_path = RES_DIR / f"{stem}.json"
+        jsonl_path = RES_DIR / f"{stem}.jsonl"
+        if json_path.exists():
+            chunks.extend(json.loads(json_path.read_text(encoding="utf-8")))
+        elif jsonl_path.exists():
+            with jsonl_path.open("r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if line:
+                        chunks.append(json.loads(line))
+        else:
+            sys.stderr.write(f"[错误] 找不到语料文件: {json_path}\n")
             sys.exit(1)
-        with fpath.open("r", encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if line:
-                    chunks.append(json.loads(line))
     return chunks
 
 
